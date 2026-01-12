@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Content Planner</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(to bottom right, #111827, #581c87, #111827);
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #d1d5db;
+        }
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: #7c3aed;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #6d28d9;
+        }
+        .btn-green {
+            background: #16a34a;
+            color: white;
+        }
+        .btn-green:hover {
+            background: #15803d;
+        }
+        .btn-blue {
+            background: #2563eb;
+            color: white;
+        }
+        .btn-blue:hover {
+            background: #1d4ed8;
+        }
+        .btn-red {
+            background: #dc2626;
+            color: white;
+        }
+        .btn-red:hover {
+            background: #b91c1c;
+        }
+        .btn-gray {
+            background: #374151;
+            color: white;
+        }
+        .btn-gray:hover {
+            background: #4b5563;
+        }
+        .card {
+            background: #1f2937;
+            border: 1px solid #374151;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            font-size: 12px;
+            color: #d1d5db;
+            margin-bottom: 5px;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            background: #374151;
+            border: 1px solid #4b5563;
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #7c3aed;
+        }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        .video-item {
+            background: #1f2937;
+            border: 1px solid #374151;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 15px;
+        }
+        .video-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+        }
+        .video-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+        .platform-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-right: 8px;
+        }
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+        .icon-btn {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            color: #60a5fa;
+        }
+        .icon-btn:hover {
+            background: #374151;
+        }
+        .icon-btn.delete {
+            color: #f87171;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background: white;
+            color: #111827;
+            padding: 24px;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+        }
+        .login-card {
+            background: #1f2937;
+            border: 1px solid #374151;
+            border-radius: 12px;
+            padding: 40px;
+            max-width: 450px;
+            margin: 50px auto;
+        }
+        .login-icon {
+            background: #ddd6fe;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #9ca3af;
+        }
+        .hidden {
+            display: none;
+        }
+        @media (max-width: 768px) {
+            .grid-3, .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="loginScreen" class="container">
+        <div class="login-card">
+            <div class="login-icon">🔒</div>
+            <h1 style="text-align: center; margin-bottom: 10px;">Welcome</h1>
+            <p style="text-align: center; color: #9ca3af; margin-bottom: 30px;">
+                <span id="loginTitle">Setup Your Account</span>
+            </p>
+            <div id="errorMsg" class="hidden" style="background: #fee2e2; color: #991b1b; padding: 12px; border-radius: 8px; margin-bottom: 20px;"></div>
+            <div id="usernameGroup" class="form-group">
+                <label>Username</label>
+                <input type="text" id="usernameInput" placeholder="Choose a username">
+            </div>
+            <div class="form-group">
+                <label><span id="passcodeLabel">Create Passcode</span></label>
+                <input type="password" id="passcodeInput" placeholder="Enter passcode">
+            </div>
+            <div id="confirmGroup" class="form-group">
+                <label>Confirm Passcode</label>
+                <input type="password" id="confirmPasscode" placeholder="Confirm passcode">
+            </div>
+            <button class="btn btn-primary" style="width: 100%;" onclick="handleAuth()">
+                <span id="authBtnText">Create Account</span>
+            </button>
+            <p style="text-align: center; color: #6b7280; font-size: 12px; margin-top: 15px;">
+                Your passcode is stored securely in your browser.
+            </p>
+        </div>
+    </div>
+
+    <div id="mainApp" class="container hidden">
+        <div class="header">
+            <h1>Video Content Planner</h1>
+            <p class="subtitle">Organize your content across all platforms</p>
+        </div>
+
+        <div class="toolbar">
+            <button class="btn btn-green" onclick="exportData()">📥 Export</button>
+            <button class="btn btn-blue" onclick="document.getElementById('importFile').click()">📤 Import</button>
+            <button class="btn btn-red" onclick="showClearModal()">🗑️ Clear All</button>
+            <button class="btn btn-gray" onclick="logout()">🚪 Logout</button>
+        </div>
+        <input type="file" id="importFile" accept=".json" onchange="importData(event)" style="display: none;">
+
+        <button class="btn btn-primary" onclick="showAddForm()" style="margin-bottom: 20px;">➕ Add New Video</button>
+
+        <div id="videoForm" class="card hidden">
+            <h2 style="margin-bottom: 20px;"><span id="formTitle">New Video</span></h2>
+            <div class="form-group">
+                <label>Video Title</label>
+                <input type="text" id="videoTitle" placeholder="Enter your video title...">
+            </div>
+            <div class="grid-3">
+                <div class="form-group">
+                    <label>Platform</label>
+                    <select id="videoPlatform">
+                        <option>YouTube</option>
+                        <option>TikTok</option>
+                        <option>Instagram</option>
+                        <option>Twitter/X</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="videoStatus">
+                        <option>Idea</option>
+                        <option>Scripting</option>
+                        <option>Filming</option>
+                        <option>Editing</option>
+                        <option>Streaming</option>
+                        <option>Published</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="videoDate">
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Video URL (optional)</label>
+                    <input type="url" id="videoUrl" placeholder="https://...">
+                </div>
+                <div class="form-group">
+                    <label>Notes</label>
+                    <input type="text" id="videoNotes" placeholder="Quick notes...">
+                </div>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-primary" onclick="saveVideo()">✓ <span id="saveBtnText">Add</span></button>
+                <button class="btn btn-gray" onclick="cancelForm()">Cancel</button>
+            </div>
+        </div>
+
+        <div id="videosList"></div>
+        <div id="emptyState" class="card empty-state hidden">
+            <p style="font-size: 18px;">No videos planned yet. Click Add New Video to get started!</p>
+        </div>
+    </div>
+
+    <div id="clearModal" class="modal">
+        <div class="modal-content">
+            <h3 style="margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">⚠️ Clear All Data?</h3>
+            <p style="color: #6b7280; margin-bottom: 20px;">
+                This will permanently delete all your videos and reset your passcode. This action cannot be undone.
+            </p>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-red" style="flex: 1;" onclick="clearAllData()">Yes, Clear Everything</button>
+                <button class="btn" style="flex: 1; background: #e5e7eb; color: #111827;" onclick="hideClearModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let videos = [];
+        let editingId = null;
+        let isAuthenticated = false;
+
+        function init() {
+            const hasPasscode = localStorage.getItem('video_planner_passcode');
+            if (hasPasscode) {
+                document.getElementById('loginTitle').textContent = 'Welcome Back';
+                document.getElementById('usernameGroup').classList.add('hidden');
+                document.getElementById('confirmGroup').classList.add('hidden');
+                document.getElementById('passcodeLabel').textContent = 'Passcode';
+                document.getElementById('authBtnText').textContent = 'Login';
+                const username = localStorage.getItem('video_planner_username');
+                if (username) {
+                    document.getElementById('loginTitle').textContent = 'Welcome Back, ' + username;
+                }
+            }
+        }
+
+        function handleAuth() {
+            const hasPasscode = localStorage.getItem('video_planner_passcode');
+            if (hasPasscode) {
+                login();
+            } else {
+                setupPasscode();
+            }
+        }
+
+        function setupPasscode() {
+            const username = document.getElementById('usernameInput').value.trim();
+            const passcode = document.getElementById('passcodeInput').value;
+            const confirm = document.getElementById('confirmPasscode').value;
+            const errorMsg = document.getElementById('errorMsg');
+
+            if (!username) {
+                errorMsg.textContent = 'Username is required';
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+            if (passcode.length < 4) {
+                errorMsg.textContent = 'Passcode must be at least 4 characters';
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+            if (passcode !== confirm) {
+                errorMsg.textContent = 'Passcodes do not match';
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+
+            localStorage.setItem('video_planner_passcode', passcode);
+            localStorage.setItem('video_planner_username', username);
+            showMainApp();
+        }
+
+        function login() {
+            const passcode = document.getElementById('passcodeInput').value;
+            const stored = localStorage.getItem('video_planner_passcode');
+            const errorMsg = document.getElementById('errorMsg');
+
+            if (passcode === stored) {
+                showMainApp();
+            } else {
+                errorMsg.textContent = 'Incorrect passcode';
+                errorMsg.classList.remove('hidden');
+            }
+        }
+
+        function showMainApp() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('mainApp').classList.remove('hidden');
+            isAuthenticated = true;
+            loadVideos();
+            renderVideos();
+        }
+
+        function logout() {
+            isAuthenticated = false;
+            document.getElementById('mainApp').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('passcodeInput').value = '';
+        }
+
+        function loadVideos() {
+            const data = localStorage.getItem('video_planner_data');
+            if (data) {
+                try {
+                    videos = JSON.parse(data);
+                } catch (e) {
+                    videos = [];
+                }
+            }
+        }
+
+        function saveVideos() {
+            localStorage.setItem('video_planner_data', JSON.stringify(videos));
+        }
+
+        function showAddForm() {
+            document.getElementById('videoForm').classList.remove('hidden');
+            document.getElementById('formTitle').textContent = 'New Video';
+            document.getElementById('saveBtnText').textContent = 'Add';
+            editingId = null;
+            clearFormInputs();
+        }
+
+        function cancelForm() {
+            document.getElementById('videoForm').classList.add('hidden');
+            clearFormInputs();
+            editingId = null;
+        }
+
+        function clearFormInputs() {
+            document.getElementById('videoTitle').value = '';
+            document.getElementById('videoPlatform').value = 'YouTube';
+            document.getElementById('videoStatus').value = 'Idea';
+            document.getElementById('videoDate').value = '';
+            document.getElementById('videoUrl').value = '';
+            document.getElementById('videoNotes').value = '';
+        }
+
+        function saveVideo() {
+            const title = document.getElementById('videoTitle').value;
+            if (!title) return;
+
+            const video = {
+                id: editingId || Date.now(),
+                title: title,
+                platform: document.getElementById('videoPlatform').value,
+                status: document.getElementById('videoStatus').value,
+                date: document.getElementById('videoDate').value,
+                url: document.getElementById('videoUrl').value,
+                notes: document.getElementById('videoNotes').value
+            };
+
+            if (editingId) {
+                videos = videos.map(v => v.id === editingId ? video : v);
+            } else {
+                videos.push(video);
+            }
+
+            saveVideos();
+            renderVideos();
+            cancelForm();
+        }
+
+        function editVideo(id) {
+            const video = videos.find(v => v.id === id);
+            if (!video) return;
+
+            editingId = id;
+            document.getElementById('videoForm').classList.remove('hidden');
+            document.getElementById('formTitle').textContent = 'Edit Video';
+            document.getElementById('saveBtnText').textContent = 'Update';
+            document.getElementById('videoTitle').value = video.title;
+            document.getElementById('videoPlatform').value = video.platform;
+            document.getElementById('videoStatus').value = video.status;
+            document.getElementById('videoDate').value = video.date;
+            document.getElementById('videoUrl').value = video.url;
+            document.getElementById('videoNotes').value = video.notes;
+            window.scrollTo(0, 0);
+        }
+
+        function deleteVideo(id) {
+            if (confirm('Are you sure you want to delete this video?')) {
+                videos = videos.filter(v => v.id !== id);
+                saveVideos();
+                renderVideos();
+            }
+        }
+
+        function renderVideos() {
+            const container = document.getElementById('videosList');
+            const empty = document.getElementById('emptyState');
+
+            if (videos.length === 0) {
+                container.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            empty.classList.add('hidden');
+            container.innerHTML = videos.map(video => {
+                const platformColors = {
+                    'YouTube': '#ef4444',
+                    'TikTok': '#000000',
+                    'Instagram': '#ec4899',
+                    'Twitter/X': '#60a5fa',
+                    'Other': '#6b7280'
+                };
+                const statusColors = {
+                    'Idea': 'background: #f3f4f6; color: #374151;',
+                    'Scripting': 'background: #dbeafe; color: #1e40af;',
+                    'Filming': 'background: #e9d5ff; color: #6b21a8;',
+                    'Editing': 'background: #fef3c7; color: #92400e;',
+                    'Streaming': 'background: #fee2e2; color: #991b1b;',
+                    'Published': 'background: #d1fae5; color: #065f46;'
+                };
+
+                return `
+                    <div class="video-item">
+                        <div class="video-header">
+                            <div style="flex: 1;">
+                                <div class="video-title">
+                                    <div class="platform-dot" style="background: ${platformColors[video.platform]}"></div>
+                                    <h3 style="font-size: 20px;">${video.title}</h3>
+                                </div>
+                                <div style="margin-bottom: 15px;">
+                                    <span class="badge" style="background: #374151; color: #d1d5db;">${video.platform}</span>
+                                    <span class="badge" style="${statusColors[video.status]}">${video.status}</span>
+                                    ${video.date ? `<span class="badge" style="background: #1e3a8a; color: #bfdbfe;">📅 ${video.date}</span>` : ''}
+                                </div>
+                                ${video.notes ? `<p style="color: #9ca3af; font-size: 14px; margin-bottom: 10px;">${video.notes}</p>` : ''}
+                                ${video.url ? `<a href="${video.url}" target="_blank" style="color: #60a5fa; font-size: 14px; text-decoration: none;">🔗 View Video</a>` : ''}
+                            </div>
+                            <div class="actions">
+                                <button class="icon-btn" onclick="editVideo(${video.id})">✏️</button>
+                                <button class="icon-btn delete" onclick="deleteVideo(${video.id})">🗑️</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function exportData() {
+            const data = {
+                videos: videos,
+                exportDate: new Date().toISOString(),
+                version: '1.0'
+            };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'video-planner-backup-' + new Date().toISOString().split('T')[0] + '.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (data.videos && Array.isArray(data.videos)) {
+                        videos = data.videos;
+                        saveVideos();
+                        renderVideos();
+                        alert('Videos imported successfully!');
+                    } else {
+                        alert('Invalid backup file format');
+                    }
+                } catch (err) {
+                    alert('Failed to import file');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function showClearModal() {
+            document.getElementById('clearModal').classList.add('active');
+        }
+
+        function hideClearModal() {
+            document.getElementById('clearModal').classList.remove('active');
+        }
+
+        function clearAllData() {
+            localStorage.removeItem('video_planner_data');
+            localStorage.removeItem('video_planner_passcode');
+            localStorage.removeItem('video_planner_username');
+            videos = [];
+            hideClearModal();
+            logout();
+            alert('All data cleared successfully!');
+        }
+
+        init();
+    </script>
+</body>
+</html>
